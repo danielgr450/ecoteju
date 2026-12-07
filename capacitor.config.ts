@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'ecoteju',
+  appId: 'com.ecoteju.app',
+  appName: 'EcoTeju',
   webDir: 'www'
 };
 

@@ -14,7 +14,7 @@ function servicio(array $metodos): string
     header('Cache-Control: no-store');
     header('Vary: Origin');
     $origen = $_SERVER['HTTP_ORIGIN'] ?? '';
-    $permitidos = explode(',', getenv('ECOTEJU_ORIGENES') ?: 'http://localhost:4200,http://localhost:8100,http://127.0.0.1:4200,http://127.0.0.1:8100');
+    $permitidos = explode(',', getenv('ECOTEJU_ORIGENES') ?: 'https://ecoteju.vercel.app,http://localhost:4200,http://localhost:8100,http://127.0.0.1:4200,http://127.0.0.1:8100');
     if (in_array($origen, array_map('trim', $permitidos), true)) {
         header('Access-Control-Allow-Origin: ' . $origen);
     }
