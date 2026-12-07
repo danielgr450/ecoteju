@@ -1,0 +1,130 @@
+.hero-map {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: clamp(130px, 19vw, 220px);
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border: 1px solid #e7f5af80;
+  border-radius: 19px;
+  background:
+    linear-gradient(27deg, transparent 47%, #f5f3da 48% 52%, transparent 53%),
+    linear-gradient(112deg, transparent 39%, #f5f3da 40% 44%, transparent 45%),
+    repeating-linear-gradient(0deg, transparent 0 23px, #f2f3da 24px 26px),
+    repeating-linear-gradient(90deg, #bad3af 0 31px, #f2f3da 32px 34px);
+  transform: rotate(6deg);
+  box-shadow: 0 10px 24px #05211955;
+}
+.hero-map-park {
+  position: absolute;
+  inset: auto 9% 12% auto;
+  width: 27%;
+  height: 23%;
+  border: 2px solid #e3edce;
+  border-radius: 6px;
+  background: #79a77c;
+}
+.hero-map-marker {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 33%;
+  aspect-ratio: 1;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #14543c;
+  color: #f2fccd;
+  font-size: clamp(16px, 3vw, 32px);
+  transform: rotate(-6deg);
+  box-shadow: 0 4px 10px #123f3166;
+}
+@media (max-width: 860px) {
+  .desktop { display: none; }
+  .mobile {
+    display: flex;
+    justify-content: space-evenly;
+    background: white;
+    border-top: 1px solid #dce6da;
+    padding: 4px max(6px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  }
+  .mobile button { flex: 1; flex-direction: column; gap: 2px; min-height: 48px; padding: 6px 2px; font-size: 12px; }
+  .mobile ion-icon { font-size: 20px; }
+  .top-inner { padding: 8px 14px; gap: 8px; }
+  main { padding: 16px max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); }
+  .section-title { align-items: start; }
+  .stat { padding: 10px; gap: 8px; }
+  .map-layout { grid-template-columns: minmax(0, 1fr); }
+  .map { height: clamp(235px, 57dvh, 380px); }
+  .map-controls button, .pin { inline-size: 44px; block-size: 44px; }
+  .form input, .form select, .form textarea { font-size: 16px; }
+  .primary, .secondary, .chip, .text-button { min-height: 44px; }
+}
+
+.account { max-width: 100%; font-size: .85rem; }
+.account span, .grow, .report-body { overflow-wrap: anywhere; }
+.account-button { white-space: normal; }
+.map-expanded {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: block;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: #f3f6ef;
+}
+.map-expanded .map {
+  width: 100%;
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+}
+.map-expanded .place-list { display: none; }
+.map-expanded .map-controls { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); }
+.coordinates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.form input:not([type="file"]) {
+  width: 100%;
+  padding: .7rem;
+  border: 1px solid #b8c9c0;
+  border-radius: .45rem;
+  color: inherit;
+  background: transparent;
+}
+@media (max-width: 640px) {
+  .account span { display: none; }
+  .hero {
+    display: block;
+    position: relative;
+    padding: 22px;
+    border-radius: 20px;
+  }
+  .eyebrow { margin-bottom: 13px; font-size: 10px; }
+  .intro { margin: 13px 0 18px; font-size: 15px; }
+  .hero-map {
+    position: absolute;
+    inset: 53px 17px auto auto;
+    inline-size: clamp(56px, 16vw, 96px);
+    border-radius: 9px;
+    pointer-events: none;
+  }
+  .hero-map-marker { font-size: clamp(10px, 3.2vw, 16px); border-width: 1px; }
+  .hero h1 { padding-inline-end: clamp(48px, 15vw, 104px); overflow-wrap: anywhere; }
+  .stats { gap: 7px; }
+  .stat { flex-wrap: wrap; }
+  .stat small { font-size: 12px; }
+  .section-title { flex-wrap: wrap; gap: 4px 12px; }
+}
+@media (max-width: 380px) {
+  .hero { padding: 17px; }
+  .hero h1 { font-size: clamp(29px, 10vw, 37px); }
+  .hero-map { inset: 51px 12px auto auto; inline-size: 54px; }
+  .hero .actions > button { width: 100%; }
+  .brand { font-size: 19px; gap: 7px; }
+  .brand small { font-size: 10px; }
+  .logo { width: 34px; height: 34px; }
+  .coordinates { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .row { flex-wrap: wrap; }
+  .row .grow { min-width: min(100px, 100%); }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .mobile button { flex-direction: row; gap: 6px; min-height: 44px; }
+  .map { height: clamp(195px, 64dvh, 300px); }
+}

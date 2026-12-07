@@ -1,0 +1,2 @@
+SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
+SetEnvIf X-Authorization "(.+)" HTTP_X_AUTHORIZATION=$1

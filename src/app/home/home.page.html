@@ -1,20 +1,193 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
-
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
-  </div>
+<ion-content>
+  <header class="top">
+    <div class="top-inner">
+      <button type="button" class="brand" (click)="go('inicio')"><span class="logo"><ion-icon name="leaf"></ion-icon></span><span>EcoTeju<small>Tejupilco, Estado de México</small></span></button>
+      <nav class="desktop" aria-label="Navegación principal">
+        @for (item of nav; track item.id) {
+          <button type="button" [class.active]="view === item.id" [attr.aria-current]="view === item.id ? 'page' : null" (click)="go(item.id)"><ion-icon [name]="item.icon"></ion-icon>{{ item.label }}</button>
+        }
+      </nav>
+      <div class="actions account">
+        @if (user) {
+          <span>{{ user.nombre }} · {{ role }}</span>
+          <button type="button" class="text-button account-button" (click)="logout()" [disabled]="busy">Cerrar sesión</button>
+        } @else {
+          <button type="button" class="secondary account-button" (click)="go('cuenta')">Iniciar sesión</button>
+        }
+      </div>
+    </div>
+  </header>
+  <main>
+    @if (message) { <p class="notice" [class.error]="messageError" [attr.role]="messageError ? 'alert' : 'status'">{{ message }}</p> }
+    @switch (view) {
+      @case ('inicio') {
+        <section class="hero">
+          <div class="hero-content">
+            <p class="eyebrow"><ion-icon name="location-outline"></ion-icon> TEJUPILCO · ESTADO DE MÉXICO</p>
+            <h1>Un Tejupilco<br>más limpio.</h1>
+            <p class="intro">Encuentra contenedores, reporta incidencias y consulta el avance de la recolección en tu comunidad.</p>
+            <div class="actions">
+              <button class="primary light" (click)="go('mapa')"><ion-icon name="map-outline"></ion-icon> Explorar mapa <ion-icon name="arrow-forward"></ion-icon></button>
+              @if (!user || role === 'ciudadano') {<button class="secondary ghost" (click)="go('reportar')"><ion-icon name="add"></ion-icon> Nuevo reporte</button>}
+              @if (role === 'administrador') {<button class="secondary ghost" (click)="go('admin')">Administrar reportes</button><button class="secondary ghost" (click)="go('contenedores')">Administrar contenedores</button>}
+              @if (role === 'recolector') {<button class="secondary ghost" (click)="go('recolector')">Mis asignaciones</button>}
+            </div>
+          </div>
+          <div class="hero-map" aria-hidden="true">
+            <span class="hero-map-park"></span>
+            <span class="hero-map-marker"><ion-icon name="location-outline"></ion-icon></span>
+          </div>
+        </section>
+        <div class="section-title"><div><h2>Contenedores</h2><p>Puntos disponibles en el mapa</p></div><button class="text-button" (click)="go('mapa')">Ver mapa <ion-icon name="arrow-forward"></ion-icon></button></div>
+        <div class="stats">
+          @for (level of levels; track level.label; let i = $index) {
+            <button class="card stat" (click)="setFilter(i); go('mapa')"><span class="dot" [style.background]="level.color"></span><span><strong>{{ count(i) }}</strong><small>{{ level.label }}</small></span></button>
+          }
+        </div>
+        @if (user) {
+        <div class="section-title"><div><h2>Últimos reportes</h2><p>Consulta el avance de las incidencias registradas.</p></div><button class="text-button" (click)="go('historial')">Ver historial <ion-icon name="arrow-forward"></ion-icon></button></div>
+        @for (report of reports.slice(0, 2); track report.id) {
+          <button class="card row" (click)="go('historial')"><span class="row-icon"><ion-icon name="time-outline"></ion-icon></span><span class="grow"><strong>{{ report.type }}</strong><small>{{ report.place }}</small></span><span class="pill">{{ status(report) }}</span></button>
+        }
+      }
+      }
+      @case ('mapa') {
+        <div class="page-title"><h1>Mapa de contenedores</h1><p>Puntos registrados en Tejupilco</p></div>
+        <div class="actions filters" aria-label="Filtrar por estado">
+          <button class="chip" [class.active]="filter === -1" [attr.aria-pressed]="filter === -1" (click)="setFilter(-1)">Todos</button>
+          @for (level of levels; track level.label; let i = $index) {
+            <button class="chip" [class.active]="filter === i" [attr.aria-pressed]="filter === i" (click)="setFilter(i)"><span class="dot" [style.background]="level.color"></span>{{ level.label }}</button>
+          }
+        </div>
+        <div class="map-layout" [class.map-expanded]="mapFullscreen">
+          <div class="map" aria-label="Mapa interactivo de Tejupilco">
+            <div class="map-center">
+              @for (tile of tiles; track tile.url) {
+                <img class="tile" [src]="tile.url" [style.left.px]="tile.x" [style.top.px]="tile.y" width="256" height="256" alt="" (error)="$any($event.target).style.visibility = 'hidden'">
+              }
+              @for (pin of pins; track pin.point.id) {
+                @if (filter === -1 || filter === pin.point.level) {
+                  <button class="pin" [class.chosen]="selected?.id === pin.point.id" [style.left.px]="pin.x" [style.top.px]="pin.y" [style.background]="levels[pin.point.level].color" [attr.aria-label]="pin.point.name + ', ' + levels[pin.point.level].label" (click)="selectPoint(pin.point)"><ion-icon name="location-outline"></ion-icon></button>
+                }
+              }
+            </div>
+            <div class="map-controls"><button aria-label="Acercar mapa" [disabled]="zoom === 17" (click)="changeZoom(1)">+</button><button aria-label="Alejar mapa" [disabled]="zoom === 14" (click)="changeZoom(-1)">−</button><button aria-label="Centrar en Tejupilco" (click)="resetMap()"><ion-icon name="navigate-outline"></ion-icon></button><button aria-label="Cambiar tamaño del mapa" (click)="toggleMapFullscreen()">{{ mapFullscreen ? '×' : '⛶' }}</button></div>
+            <a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+          </div>
+          <section class="place-list">
+            @if (selected) {
+              <article class="card detail"><button class="dismiss" aria-label="Cerrar detalle" (click)="selected = undefined"><ion-icon name="close"></ion-icon></button><h2>{{ selected.name }}</h2><p>{{ selected.place }} · Contenedor {{ selected.id }}</p><p>{{ selected.lat }}, {{ selected.lng }}</p><p><a [href]="selected.fuente" target="_blank" rel="noopener">Consultar ubicación</a></p>@if (!user || role === 'ciudadano') {<button class="primary" (click)="startReport(selected)">Reportar incidencia</button>}</article>
+            }
+            <h2>Ubicaciones ({{ filteredPoints.length }})</h2>
+            @for (point of filteredPoints; track point.id) {
+              <button class="card row" [class.selected]="selected?.id === point.id" (click)="selectPoint(point)"><span class="dot" [style.background]="levels[point.level].color"></span><span class="grow"><strong>{{ point.name }}</strong><small>{{ point.place }}</small></span><ion-icon name="arrow-forward"></ion-icon></button>
+            }
+            @if (!filteredPoints.length) {<p class="card empty">No hay contenedores para este filtro.</p>}
+            <p><a href="https://tejupilco.gob.mx/index.php/rrsu1" target="_blank" rel="noopener">Consultar rutas municipales de recolección</a></p>
+          </section>
+        </div>
+      }
+      @case ('reportar') {
+        <div class="page-title"><h1>Nuevo reporte</h1><p>Indica dónde ocurre la incidencia y qué observaste.</p></div>
+        <form class="card form" (ngSubmit)="submit()">
+          <label>Contenedor<select name="point" [(ngModel)]="point" required><option [ngValue]="0">Escribir ubicación</option>@for (item of points; track item.id) {<option [ngValue]="item.id">{{ item.name }}</option>}</select></label>
+          @if (!point) {<label>Ubicación<input name="place" [(ngModel)]="place" required minlength="3" maxlength="250" placeholder="Calle, colonia y referencia"></label>}
+          <label>Tipo de incidencia<select name="type" [(ngModel)]="type" required><option value="" disabled>Selecciona un tipo</option>@for (item of types; track item) {<option [value]="item">{{ item }}</option>}</select></label>
+          <label>Descripción<textarea name="description" [(ngModel)]="description" required maxlength="500" rows="4" placeholder="Describe lo que viste…"></textarea></label>
+          <label class="upload"><ion-icon name="camera-outline"></ion-icon> Foto opcional <small>JPG, PNG, WebP o GIF · Hasta 1 MB</small><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="attach($event)" [disabled]="photoBusy"></label>
+          @if (photo) {<img class="photo" [src]="photo" alt="Vista previa"><button class="text-button" type="button" (click)="photo = ''">Quitar foto</button>}
+          <button class="primary" type="submit" [disabled]="(!point && place.trim().length < 3) || !type || !description.trim() || photoBusy || busy">Registrar reporte <ion-icon name="arrow-forward"></ion-icon></button>
+        </form>
+      }
+      @case ('cuenta') {
+        <div class="page-title"><h1>{{ register ? 'Crear cuenta' : 'Iniciar sesión' }}</h1>
+          @if (register) {<p>Registro para ciudadanos.</p>}
+        </div>
+        <form class="card form" #accountForm="ngForm" (ngSubmit)="accountForm.valid && login()">
+          @if (register) {
+            <label>Nombre<input name="nombre" [(ngModel)]="account.nombre" autocomplete="name" required minlength="3" maxlength="100"></label>
+          }
+          <label>Correo<input name="correo" [(ngModel)]="account.correo" type="email" email autocomplete="email" required maxlength="254"></label>
+          <label>Contraseña<input name="clave" [(ngModel)]="account.clave" type="password" [attr.autocomplete]="register ? 'new-password' : 'current-password'" required [minlength]="register ? 8 : 1" maxlength="72"></label>
+          <button class="primary" type="submit" [disabled]="accountForm.invalid || busy">{{ register ? 'Registrarme' : 'Entrar' }}</button>
+          <button class="text-button" type="button" [disabled]="busy" (click)="register = !register; account.clave = ''; message = ''">{{ register ? 'Ya tengo cuenta' : 'Crear cuenta ciudadana' }}</button>
+        </form>
+      }
+      @case ('contenedores') {
+        <div class="page-title"><h1>Contenedores</h1><p>Registra ubicaciones con coordenadas y fuente.</p></div>
+        <form class="card form" #containerForm="ngForm" (ngSubmit)="containerForm.valid && savePoint()">
+          <h2>{{ editing ? 'Editar contenedor' : 'Nuevo contenedor' }}</h2>
+          <label>Nombre<input name="name" [(ngModel)]="draft.name" required maxlength="100"></label>
+          <label>Lugar o referencia<input name="place" [(ngModel)]="draft.place" required maxlength="250"></label>
+          <div class="coordinates">
+            <label>Latitud<input name="lat" [(ngModel)]="draft.lat" type="number" min="-85" max="85" step="any" placeholder="Pendiente"></label>
+            <label>Longitud<input name="lng" [(ngModel)]="draft.lng" type="number" min="-180" max="180" step="any" placeholder="Pendiente"></label>
+          </div>
+          <label>Estado<select name="level" [(ngModel)]="draft.level">@for (level of levels; track level.label; let i = $index) {<option [ngValue]="i">{{ level.label }}</option>}</select></label>
+          <label>Enlace de la fuente<input name="fuente" [(ngModel)]="draft.fuente" type="url" pattern="https://.+" maxlength="500" required></label>
+          <div class="actions"><button class="primary" [disabled]="containerForm.invalid || busy">Guardar</button>
+            @if (editing) {<button type="button" class="text-button" (click)="resetDraft()" [disabled]="busy">Cancelar</button>}
+          </div>
+        </form>
+        @for (item of points; track item.id) {
+          <div class="card row"><span class="grow"><strong>{{ item.name }}</strong><small>{{ item.place }}</small></span>
+            <button class="text-button" (click)="editPoint(item)" [disabled]="busy">Editar</button>
+            <button class="text-button" (click)="removePoint(item)" [disabled]="busy">Retirar</button>
+          </div>
+        } @empty {<p class="card empty">Todavía no hay contenedores registrados.</p>}
+      }
+      @default {
+        <div class="page-title">
+          @if (view === 'admin') {<h1>Administración</h1><p>Revisa incidencias y asígnalas a un recolector.</p>}
+          @else if (view === 'recolector') {<h1>Recolección</h1><p>Actualiza el avance de las tareas asignadas.</p>}
+          @else {<h1>Historial de reportes</h1><p>Consulta el estado y los cambios de cada reporte.</p>}
+        </div>
+        @for (report of visibleReports; track report.id) {
+          <article class="card report">
+            <button class="row" [attr.aria-expanded]="openReport === report.id" (click)="showReport(report)" [disabled]="busy"><span class="row-icon"><ion-icon name="time-outline"></ion-icon></span><span class="grow"><strong>{{ report.type }}</strong><small>{{ report.id }} · {{ report.place }}</small></span><span class="pill">{{ status(report) }}</span></button>
+            @if (openReport === report.id) {
+              <div class="report-body">
+                <p>{{ report.description }}</p>
+                @if (report.worker) {<p>{{ report.worker }} · Prioridad {{ report.priority }}</p>}
+                @if (report.photo) {<img class="photo" [src]="report.photo" alt="Foto de la incidencia">}
+                <ol class="timeline">
+                  @for (step of statuses; track step; let i = $index) {
+                    <li [class.done]="report.dates[i]"><span>{{ step }}</span>@if (report.dates[i]) {<small>{{ report.dates[i] | date:'dd/MM/yyyy HH:mm' }}</small>}</li>
+                  }
+                </ol>
+                @if (report.evidence) {<img class="photo" [src]="report.evidence" alt="Evidencia de recolección">}
+                @if (view === 'admin' && report.dates.length === 1) {
+                  <div class="actions"><select [(ngModel)]="workerIds[report.numero]" aria-label="Recolector"><option value="">Selecciona un recolector</option>@for (item of workers; track item.id) {<option [value]="item.id">{{ item.nombre }} · {{ item.correo }}</option>}</select><select #priority aria-label="Prioridad"><option>Normal</option><option>Alta</option></select><button class="primary" (click)="advance(report, workerIds[report.numero], priority.value)" [disabled]="busy || !workerIds[report.numero]">Asignar</button></div>
+                }
+                @if (view === 'recolector' && report.dates.length === 2) {<button class="primary" (click)="advance(report)" [disabled]="busy">Iniciar recolección</button>}
+                @if (view === 'recolector' && report.dates.length === 3) {
+                  <label class="upload"><ion-icon name="camera-outline"></ion-icon> Evidencia opcional<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="attach($event, report)" [disabled]="photoBusy"></label>
+                  @if (evidence[report.numero]; as preview) {<img class="photo" [src]="preview" alt="Vista previa de la evidencia">}
+                  <button class="primary" (click)="advance(report)" [disabled]="photoBusy || busy"><ion-icon name="checkmark"></ion-icon> Marcar como atendido</button>
+                }
+              </div>
+            }
+          </article>
+        } @empty { <p class="card empty">No hay reportes en esta vista.</p> }
+      }
+      @case ('personal') {
+        <div class="page-title"><h1>Recolectores</h1><p>Administra las cuentas del personal de recolección.</p></div>
+        <form class="card form staff-form" #workerForm="ngForm" (ngSubmit)="workerForm.valid && createWorker()">
+          <h2>Nuevo recolector</h2>
+          <label>Nombre<input name="workerName" [(ngModel)]="workerAccount.nombre" required minlength="3" maxlength="100"></label>
+          <label>Correo<input name="workerEmail" [(ngModel)]="workerAccount.correo" type="email" email required maxlength="254"></label>
+          <label>Contraseña<input name="workerPassword" [(ngModel)]="workerAccount.clave" type="password" required minlength="8" maxlength="72"></label>
+          <button class="primary" type="submit" [disabled]="workerForm.invalid || busy">Crear recolector</button>
+        </form>
+        @for (worker of workers; track worker.id) {
+          <div class="card row"><span class="grow"><strong>{{ worker.nombre }}</strong><small>{{ worker.correo }}</small></span></div>
+        } @empty {<p class="card empty">Todavía no hay recolectores registrados.</p>}
+      }
+    }
+  </main>
 </ion-content>
+<nav class="mobile" aria-label="Navegación móvil">
+  @for (item of nav; track item.id) {
+    <button type="button" [class.active]="view === item.id" [attr.aria-current]="view === item.id ? 'page' : null" (click)="go(item.id)"><ion-icon [name]="item.icon"></ion-icon>{{ item.label }}</button>
+  }
+</nav>
