@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: '/serviciosproyecto',
+  apiUrl: 'https://ecoteju-production.up.railway.app'
 };
