@@ -112,8 +112,23 @@ export class HomePage {
     const headers = new Headers();
     if (this.token) headers.set('Authorization', 'Bearer ' + this.token);
     if (data) headers.set('Content-Type', 'application/json');
-    const response = await fetch(environment.apiUrl + '/' + path, { method, headers, body: data && JSON.stringify(data) })
-      .catch(() => { throw new Error('No se pudo conectar con el servicio.'); });
+    const urls = environment.apiUrls ?? [environment.apiUrl];
+    let response: Response | undefined;
+    for (const baseUrl of urls) {
+      try {
+        response = await fetch(baseUrl.replace(/\/$/, '') + '/' + path, {
+          method,
+          headers,
+          body: data && JSON.stringify(data),
+        });
+        break;
+      } catch {
+        if (baseUrl === urls[urls.length - 1]) {
+          throw new Error('No se pudo conectar con el servicio. Revisa la conexión a internet.');
+        }
+      }
+    }
+    if (!response) throw new Error('No se pudo conectar con el servicio.');
     const result = await response.json().catch(() => null);
     if (response.status === 401 && this.token) {
       this.clearSession();
