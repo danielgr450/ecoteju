@@ -44,6 +44,7 @@ h2 { font-size: clamp(18px, 2.5vw, 24px); font-weight: 780; letter-spacing: -.02
 .rating-form .stars button { border: 0; color: #c9d0c8; font-size: 28px; line-height: 1; padding: 0 2px; }
 .rating-form .stars button.selected, .rating-form .stars button:hover { color: #d49a16; }
 .rating-result .stars { font-size: 22px; }
+.report-rating small { color: #506256; }
 .primary,.secondary,.chip { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; padding: 11px 15px; font-weight: 700; }
 .primary { background: #146143; color: #fff; }
 .primary:hover:not(:disabled) { background: #104c35; }

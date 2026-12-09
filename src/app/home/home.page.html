@@ -144,7 +144,7 @@
         </div>
         @if (view === 'recolector') {
           <section class="card rating-summary">
-            <div><h2>Mi calificación</h2><p>{{ workerRatingTotal }} evaluación{{ workerRatingTotal === 1 ? '' : 'es' }} recibida{{ workerRatingTotal === 1 ? '' : 's' }}</p></div>
+            <div><h2>Promedio general</h2><p>{{ workerRatingTotal }} evaluación{{ workerRatingTotal === 1 ? '' : 'es' }} recibida{{ workerRatingTotal === 1 ? '' : 's' }}</p></div>
             <strong class="rating-average"><span aria-label="estrellas">{{ starsFor(workerAverage) }}</span><small>{{ workerAverage | number:'1.1-1' }}/5</small></strong>
           </section>
           @if (workerRatings.length) {
@@ -169,6 +169,14 @@
                   }
                 </ol>
                 @if (report.evidence) {<img class="photo" [src]="report.evidence" alt="Evidencia de recolección">}
+                @if (view === 'recolector' && report.dates.length === 4) {
+                  <div class="rating-result report-rating">
+                    @if (report.ratingStars) {
+                      <strong>Calificación de esta atención</strong><span class="stars" [attr.aria-label]="report.ratingStars + ' de 5 estrellas'">{{ starsFor(report.ratingStars) }}</span>
+                      @if (report.ratingComment) {<small>{{ report.ratingComment }}</small>}
+                    } @else {<strong>Aún no hay calificación para esta atención</strong>}
+                  </div>
+                }
                 @if (role === 'ciudadano' && report.dates.length === 4 && report.worker) {
                   @if (ratings[report.numero]; as rating) {
                     <div class="rating-result"><strong>Tu calificación</strong><span class="stars" [attr.aria-label]="rating.estrellas + ' de 5 estrellas'">{{ '★★★★★'.slice(0, rating.estrellas) }}{{ '☆☆☆☆☆'.slice(0, 5 - rating.estrellas) }}</span></div>

@@ -25,6 +25,8 @@ interface Report {
   evidence?: string;
   priority?: string;
   worker?: string;
+  ratingStars?: number;
+  ratingComment?: string;
   dates: string[];
 }
 interface Rating { reporte: number; estrellas: number; comentario?: string; creado?: string; tipo?: string; lugar?: string }
@@ -277,6 +279,12 @@ export class HomePage {
     this.workerAverage = result.promedio;
     this.workerRatingTotal = result.total;
     this.workerRatings = result.calificaciones;
+    const ratingsByReport = Object.fromEntries(result.calificaciones.map(item => [item.reporte, item]));
+    this.reports = this.reports.map(report => ({
+      ...report,
+      ratingStars: ratingsByReport[report.numero]?.estrellas,
+      ratingComment: ratingsByReport[report.numero]?.comentario,
+    }));
   }
 
   setRating(reporte: number, estrellas: number): void {
