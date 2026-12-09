@@ -142,6 +142,19 @@
           @else if (view === 'recolector') {<h1>Recolección</h1><p>Actualiza el avance de las tareas asignadas.</p>}
           @else {<h1>Historial de reportes</h1><p>Consulta el estado y los cambios de cada reporte.</p>}
         </div>
+        @if (view === 'recolector') {
+          <section class="card rating-summary">
+            <div><h2>Mi calificación</h2><p>{{ workerRatingTotal }} evaluación{{ workerRatingTotal === 1 ? '' : 'es' }} recibida{{ workerRatingTotal === 1 ? '' : 's' }}</p></div>
+            <strong class="rating-average"><span aria-label="estrellas">{{ starsFor(workerAverage) }}</span><small>{{ workerAverage | number:'1.1-1' }}/5</small></strong>
+          </section>
+          @if (workerRatings.length) {
+            <section class="card rating-list"><h2>Evaluaciones recibidas</h2>
+              @for (rating of workerRatings; track rating.reporte) {
+                <div class="rating-item"><span>{{ starsFor(rating.estrellas) }}</span><small>{{ rating.tipo }} · {{ rating.creado | date:'dd/MM/yyyy' }}</small></div>
+              }
+            </section>
+          }
+        }
         @for (report of visibleReports; track report.id) {
           <article class="card report">
             <button class="row" [attr.aria-expanded]="openReport === report.id" (click)="showReport(report)" [disabled]="busy"><span class="row-icon"><ion-icon name="time-outline"></ion-icon></span><span class="grow"><strong>{{ report.type }}</strong><small>{{ report.id }} · {{ report.place }}</small></span><span class="pill">{{ status(report) }}</span></button>
@@ -156,6 +169,15 @@
                   }
                 </ol>
                 @if (report.evidence) {<img class="photo" [src]="report.evidence" alt="Evidencia de recolección">}
+                @if (role === 'ciudadano' && report.dates.length === 4 && report.worker) {
+                  @if (ratings[report.numero]; as rating) {
+                    <div class="rating-result"><strong>Tu calificación</strong><span class="stars" [attr.aria-label]="rating.estrellas + ' de 5 estrellas'">{{ '★★★★★'.slice(0, rating.estrellas) }}{{ '☆☆☆☆☆'.slice(0, 5 - rating.estrellas) }}</span></div>
+                  } @else {
+                    <div class="rating-form"><strong>Califica al recolector</strong><div class="stars" role="radiogroup" aria-label="Calificación del recolector">
+                      @for (star of [1,2,3,4,5]; track star) {<button type="button" [class.selected]="(ratingDraft[report.numero] || 0) >= star" (click)="setRating(report.numero, star)" [attr.aria-label]="star + ' estrellas'">★</button>}
+                    </div><button class="primary" (click)="submitRating(report)" [disabled]="busy || !ratingDraft[report.numero]">Guardar calificación</button></div>
+                  }
+                }
                 @if (view === 'admin' && report.dates.length === 1) {
                   <div class="actions"><select [(ngModel)]="workerIds[report.numero]" aria-label="Recolector"><option value="">Selecciona un recolector</option>@for (item of workers; track item.id) {<option [value]="item.id">{{ item.nombre }} · {{ item.correo }}</option>}</select><select #priority aria-label="Prioridad"><option>Normal</option><option>Alta</option></select><button class="primary" (click)="advance(report, workerIds[report.numero], priority.value)" [disabled]="busy || !workerIds[report.numero]">Asignar</button></div>
                 }

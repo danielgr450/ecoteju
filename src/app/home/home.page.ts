@@ -27,6 +27,7 @@ interface Report {
   worker?: string;
   dates: string[];
 }
+interface Rating { reporte: number; estrellas: number; comentario?: string; creado?: string; tipo?: string; lugar?: string }
 
 @Component({
   selector: 'app-home',
@@ -72,6 +73,11 @@ export class HomePage {
   draft = this.emptyPoint();
   evidence: Record<number, string> = {};
   workerAccount = { nombre: '', correo: '', clave: '' };
+  ratings: Record<number, Rating> = {};
+  workerAverage = 0;
+  workerRatingTotal = 0;
+  workerRatings: Rating[] = [];
+  ratingDraft: Record<number, number> = {};
 
   get role(): string { return this.user?.rol ?? ''; }
 
@@ -174,6 +180,11 @@ export class HomePage {
     this.workers = [];
     this.workerIds = {};
     this.evidence = {};
+    this.ratings = {};
+    this.workerAverage = 0;
+    this.workerRatingTotal = 0;
+    this.workerRatings = [];
+    this.ratingDraft = {};
     this.point = 0;
     this.type = this.description = this.place = this.photo = this.openReport = '';
     this.resetDraft();
@@ -249,9 +260,46 @@ export class HomePage {
 
   private async loadReports(): Promise<void> {
     this.reports = (await this.api<{ reportes: Report[] }>('reportes.php')).reportes;
+    await this.loadRatings();
     if (this.role === 'administrador') {
       this.workers = (await this.api<{ recolectores: Worker[] }>('recolectores.php')).recolectores;
     }
+  }
+
+  private async loadRatings(): Promise<void> {
+    if (!this.user || !['ciudadano', 'recolector'].includes(this.role)) return;
+    if (this.role === 'ciudadano') {
+      const result = await this.api<{ calificaciones: Rating[] }>('calificaciones.php');
+      this.ratings = Object.fromEntries(result.calificaciones.map(item => [item.reporte, item]));
+      return;
+    }
+    const result = await this.api<{ promedio: number; total: number; calificaciones: Rating[] }>('calificaciones.php');
+    this.workerAverage = result.promedio;
+    this.workerRatingTotal = result.total;
+    this.workerRatings = result.calificaciones;
+  }
+
+  setRating(reporte: number, estrellas: number): void {
+    this.ratingDraft[reporte] = estrellas;
+  }
+
+  starsFor(value: number): string {
+    const filled = Math.max(0, Math.min(5, Math.round(value)));
+    return '★'.repeat(filled) + '☆'.repeat(5 - filled);
+  }
+
+  async submitRating(report: Report): Promise<void> {
+    const estrellas = this.ratingDraft[report.numero];
+    if (!estrellas) {
+      this.showMessage('Selecciona de una a cinco estrellas.', true);
+      return;
+    }
+    await this.run(async () => {
+      const result = await this.api<{ message: string }>('calificaciones.php', 'POST', { reporte: report.numero, estrellas });
+      delete this.ratingDraft[report.numero];
+      await this.loadRatings();
+      this.showMessage(result.message);
+    });
   }
 
   async showReport(report: Report): Promise<void> {
