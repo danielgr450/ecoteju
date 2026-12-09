@@ -144,7 +144,7 @@
         </div>
         @if (view === 'recolector') {
           <section class="card rating-summary">
-            <div><h2>Promedio general</h2><p>{{ workerRatingTotal }} evaluación{{ workerRatingTotal === 1 ? '' : 'es' }} recibida{{ workerRatingTotal === 1 ? '' : 's' }}</p></div>
+            <div><h2>Promedio general</h2></div>
             <strong class="rating-average"><span aria-label="estrellas">{{ starsFor(workerAverage) }}</span><small>{{ workerAverage | number:'1.1-1' }}/5</small></strong>
           </section>
           @if (workerRatings.length) {
