@@ -1,5 +1,6 @@
 import { environment } from '../../environments/environment';
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ContainerVisionService } from '../container-vision.service';
 import { addIcons } from 'ionicons';
 import { leaf, homeOutline, mapOutline, timeOutline, add, locationOutline, arrowForward, layersOutline, peopleOutline, bicycleOutline, checkmark, cameraOutline, close, navigateOutline } from 'ionicons/icons';
 
@@ -39,6 +40,7 @@ interface Rating { reporte: number; estrellas: number; comentario?: string; crea
 })
 export class HomePage {
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly containerVision = inject(ContainerVisionService);
   readonly levels = levels;
   readonly statuses = statuses;
   readonly types = incidentTypes;
@@ -404,6 +406,12 @@ export class HomePage {
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
+      this.showMessage('Revisando que la imagen muestre un contenedor...');
+      const validContainer = await this.containerVision.isContainer(image);
+      if (!validContainer) {
+        this.showMessage('La imagen debe mostrar un contenedor de residuos.', true);
+        return;
+      }
       if (report) this.evidence[report.numero] = image;
       else this.photo = image;
     } catch {
